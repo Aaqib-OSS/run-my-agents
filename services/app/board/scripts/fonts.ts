@@ -3,7 +3,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const COMMIT = "a267b3598245dd9212aa962a98f11de73f37afd8";
+const COMMIT = "74f6513ef3cd8a1fc40f27742d69591d3f010536";
 const FROM = `https://raw.githubusercontent.com/flisk-sh/flisk-themes/${COMMIT}/fonts/flisk-sans/`;
 const root = join(import.meta.dir, "..");
 
