@@ -1,20 +1,11 @@
-// Every word on the pages, in English, and the shape its Chinese twin (zh.ts) must fill. The facts come from the
+// The words on the pages, in English, and the shape their Chinese twin (zh.ts) must fill. Lists are in lists.ts. The facts come from the
 // product: hooks/check.mjs (the warning, 10 minutes, what a claim holds), hooks/limit.mjs (token limits), the board
 // (services/app/board) and its kitchen (src/kitchen/pipeline.ts). Change them here when those change.
+import { lists } from "./lists";
 import { SITE } from "./site";
 
-/** How one step of a scenario ends: it goes through, it is stopped, or it is only something that happens. */
-export type Outcome = "ok" | "bad" | "info";
-export interface Scenario {
-	name: string;
-	/** One short line under the name. */
-	hint: string;
-	/** Agent role (see avatars.ts), what it does, how that ends, and the word for it. */
-	rows: [role: string, action: string, outcome: Outcome, result: string][];
-	note: string;
-}
-
 export const EN = {
+	...lists("en"),
 	lang: SITE.lang as string,
 	locale: SITE.locale as string,
 	about: "About",
@@ -52,43 +43,6 @@ export const EN = {
 	demoTitle: "Run My Agents board, live demo with made-up sessions",
 	demoNote:
 		"That is the real board, running on made-up sessions. Click an agent, answer a question, send a message.",
-	features: [
-		{
-			name: "See",
-			cap: "what is going on",
-			color: "#38bdf8",
-			items: [
-				["Every session", "Claude Code and Codex"],
-				["What it does now", "refreshed every 5 seconds"],
-				["Files it touched", "and who else edited them"],
-			],
-		},
-		{
-			name: "Steer",
-			cap: "without a terminal",
-			color: "#a78bfa",
-			items: [
-				["Send a message", "to any session"],
-				["Pick a model", "Haiku, Sonnet or Opus"],
-				["Attach files", "10 a message, 25 MB each"],
-			],
-		},
-		{
-			name: "Keep in order",
-			cap: "when there are many",
-			color: "#f59e0b",
-			items: [
-				["Pin, sort, close", "by dragging"],
-				["Find", "by name, folder or branch"],
-				["Pull requests", "listed for each branch"],
-			],
-		},
-	] as {
-		name: string;
-		cap: string;
-		color: string;
-		items: [string, string][];
-	}[],
 	noteH: ["Two agents, one file.", "One short note."] as [string, string],
 	without: "Without the plugin",
 	withoutRows: [
@@ -114,120 +68,13 @@ export const EN = {
 	caseCap: "What happens",
 	keyOk: "goes through",
 	keyBad: "stopped or missed",
-	cases: [
-		{
-			name: "Two agents, one file",
-			hint: "2 minutes apart",
-			rows: [
-				["Code", "edits src/api.ts", "ok", "saved"],
-				["Bug", "edits src/api.ts", "bad", "stopped once"],
-				["Bug", "reads src/api.ts again", "info", "up to date"],
-				["Bug", "edits src/api.ts", "ok", "saved"],
-			],
-			note: "The note names the other session, its branch and how long ago it edited the file.",
-		},
-		{
-			name: "The first one edits again",
-			hint: "after the warning",
-			rows: [
-				["Code", "edits src/api.ts", "ok", "saved"],
-				["Bug", "edits src/api.ts", "bad", "stopped once"],
-				["Code", "edits src/api.ts again", "ok", "saved"],
-				["Bug", "edits src/api.ts", "bad", "stopped again"],
-				["Bug", "makes the edit again", "ok", "saved"],
-			],
-			note: "A warning covers what was there when it was given. Newer work gets a new warning.",
-		},
-		{
-			name: "Different files",
-			hint: "same repo",
-			rows: [
-				["Code", "edits src/api.ts", "ok", "saved"],
-				["Bug", "edits src/cart.ts", "ok", "saved"],
-			],
-			note: "Files are matched by their full path on disk, so nobody is stopped here.",
-		},
-		{
-			name: "Ten minutes later",
-			hint: "the claim has dropped",
-			rows: [
-				["Code", "edits src/api.ts", "ok", "saved"],
-				["Code", "does something else", "info", "10 min pass"],
-				["Bug", "edits src/api.ts", "ok", "saved"],
-			],
-			note: "You can change the 10 minutes. When a session ends, its claims drop at once.",
-		},
-		{
-			name: "Two worktrees",
-			hint: "separate copies",
-			rows: [
-				["Code", "edits api.ts in worktree 1", "ok", "saved"],
-				["Bug", "edits api.ts in worktree 2", "ok", "saved"],
-			],
-			note: "Each worktree has its own copy, so the two cannot overwrite each other.",
-		},
-		{
-			name: "A lockfile",
-			hint: "always skipped",
-			rows: [
-				["Code", "writes bun.lock", "ok", "skipped"],
-				["Bug", "writes bun.lock", "ok", "skipped"],
-			],
-			note: "Lockfiles, generated files, dist and node_modules never get a warning. You can add your own.",
-		},
-		{
-			name: "An edit through sed",
-			hint: "not caught yet",
-			rows: [
-				["Code", "edits src/api.ts", "ok", "saved"],
-				["Bug", "runs sed on src/api.ts", "bad", "not seen"],
-			],
-			note: "The hook sees Claude's own edit tools. It does not see files changed by a shell command.",
-		},
-	] as Scenario[],
 	kitchenH: ["Hand over a task.", "Agents pass it on."] as [string, string],
 	kitchenSub:
 		"The board has a kitchen. A task goes from agent to agent, and it goes back to Build when Test or Review finds a problem.",
 	kitchenAlt:
 		"The kitchen on the board: agents in chef hats at the Spec, Build, Test and Review stations",
-	stages: [
-		["Spec", "writes down what to make"],
-		["Build", "makes it"],
-		["Test", "tries it"],
-		["Review", "checks the change"],
-		["Done", "ready for you"],
-	] as [string, string][],
 	kitchenPlay: "Play the kitchen game",
 	yoursH: ["It all runs", "on your computer"] as [string, string],
-	cols: [
-		{
-			name: "What is written down",
-			rows: [
-				["Session, file, folder, branch", "one small file"],
-				["Kept for", "10 min"],
-				["When a session ends", "dropped"],
-				["Sent to us", "nothing"],
-			],
-		},
-		{
-			name: "Token limit for a session",
-			rows: [
-				["Opus", "then Sonnet"],
-				["Sonnet", "then Haiku"],
-				["Haiku", "the cheapest"],
-				["Moves a model up", "never"],
-			],
-		},
-		{
-			name: "Settings",
-			rows: [
-				["RUN_MY_AGENTS_TTL_MINUTES", "10"],
-				["RUN_MY_AGENTS_MODE", "warn"],
-				["RUN_MY_AGENTS_IGNORE", "none"],
-				["RUN_MY_AGENTS_DEBUG", "off"],
-			],
-		},
-	] as { name: string; rows: [string, string][] }[],
 	limitNote:
 		"Set the token limit on the board. A session that passes it is stopped once and tells you which cheaper model to move to.",
 	tabs: {

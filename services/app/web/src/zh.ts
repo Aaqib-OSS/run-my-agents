@@ -1,10 +1,12 @@
 // Simplified Chinese (zh) copy for the home and about pages, served under /zh/. Machine-written: it needs a native read.
 // English stays the default at / (no auto-redirect); the two versions link to each other with hreflang.
 import type { Copy } from "./copy";
+import { lists } from "./lists";
 
 export type Lang = "en" | "zh";
 
 export const ZH: Copy = {
+	...lists("zh"),
 	lang: "zh",
 	locale: "zh_CN",
 	about: "关于",
@@ -41,38 +43,6 @@ export const ZH: Copy = {
 	demoTitle: "Run My Agents 看板，使用虚构会话的实时演示",
 	demoNote:
 		"这是真实的看板，运行在虚构的会话上。点击一个代理，回答问题，发送消息。",
-	features: [
-		{
-			name: "查看",
-			cap: "正在发生什么",
-			color: "#38bdf8",
-			items: [
-				["每个会话", "Claude Code 和 Codex"],
-				["正在做什么", "每 5 秒刷新"],
-				["动过的文件", "以及还有谁编辑过"],
-			],
-		},
-		{
-			name: "指挥",
-			cap: "无需终端",
-			color: "#a78bfa",
-			items: [
-				["发送消息", "给任意会话"],
-				["选择模型", "Haiku、Sonnet 或 Opus"],
-				["附加文件", "每条消息 10 个，每个 25 MB"],
-			],
-		},
-		{
-			name: "整理",
-			cap: "会话很多的时候",
-			color: "#f59e0b",
-			items: [
-				["置顶、排序、关闭", "拖动即可"],
-				["查找", "按名称、文件夹或分支"],
-				["拉取请求", "按分支列出"],
-			],
-		},
-	],
 	noteH: ["两个代理，一个文件，", "一条简短的说明"],
 	without: "没有插件",
 	withoutRows: [
@@ -97,119 +67,12 @@ export const ZH: Copy = {
 	caseCap: "会发生什么",
 	keyOk: "通过",
 	keyBad: "被拦下或漏掉",
-	cases: [
-		{
-			name: "两个代理，一个文件",
-			hint: "相隔 2 分钟",
-			rows: [
-				["Code", "编辑 src/api.ts", "ok", "已保存"],
-				["Bug", "编辑 src/api.ts", "bad", "拦下一次"],
-				["Bug", "重新读取 src/api.ts", "info", "已是最新"],
-				["Bug", "编辑 src/api.ts", "ok", "已保存"],
-			],
-			note: "说明会写出另一个会话、它的分支，以及它多久之前编辑过该文件。",
-		},
-		{
-			name: "第一个又编辑了",
-			hint: "在警告之后",
-			rows: [
-				["Code", "编辑 src/api.ts", "ok", "已保存"],
-				["Bug", "编辑 src/api.ts", "bad", "拦下一次"],
-				["Code", "再次编辑 src/api.ts", "ok", "已保存"],
-				["Bug", "编辑 src/api.ts", "bad", "再次拦下"],
-				["Bug", "再做一次编辑", "ok", "已保存"],
-			],
-			note: "一次警告只涵盖当时的内容。之后有了新的修改，就会有新的警告。",
-		},
-		{
-			name: "不同的文件",
-			hint: "同一个仓库",
-			rows: [
-				["Code", "编辑 src/api.ts", "ok", "已保存"],
-				["Bug", "编辑 src/cart.ts", "ok", "已保存"],
-			],
-			note: "按文件在磁盘上的完整路径匹配，所以这里没有人被拦下。",
-		},
-		{
-			name: "十分钟之后",
-			hint: "记录已失效",
-			rows: [
-				["Code", "编辑 src/api.ts", "ok", "已保存"],
-				["Code", "去做别的事", "info", "过了 10 分钟"],
-				["Bug", "编辑 src/api.ts", "ok", "已保存"],
-			],
-			note: "这 10 分钟可以修改。会话结束时，它的记录会立即失效。",
-		},
-		{
-			name: "两个 worktree",
-			hint: "各自独立的副本",
-			rows: [
-				["Code", "在 worktree 1 编辑 api.ts", "ok", "已保存"],
-				["Bug", "在 worktree 2 编辑 api.ts", "ok", "已保存"],
-			],
-			note: "每个 worktree 都有自己的副本，所以两者不会互相覆盖。",
-		},
-		{
-			name: "锁文件",
-			hint: "始终跳过",
-			rows: [
-				["Code", "写入 bun.lock", "ok", "跳过"],
-				["Bug", "写入 bun.lock", "ok", "跳过"],
-			],
-			note: "锁文件、生成的文件、dist 和 node_modules 从不触发警告。你也可以添加自己的规则。",
-		},
-		{
-			name: "通过 sed 编辑",
-			hint: "目前还抓不到",
-			rows: [
-				["Code", "编辑 src/api.ts", "ok", "已保存"],
-				["Bug", "对 src/api.ts 运行 sed", "bad", "未发现"],
-			],
-			note: "钩子能看到 Claude 自己的编辑工具，看不到由 shell 命令修改的文件。",
-		},
-	],
 	kitchenH: ["交出一个任务，", "代理们依次接手"],
 	kitchenSub:
 		"看板里有一个厨房。任务从一个代理传到下一个；如果测试或审查发现问题，就退回构建。",
 	kitchenAlt: "看板上的厨房：戴厨师帽的代理站在规格、构建、测试和审查工位上",
-	stages: [
-		["规格", "写清楚要做什么"],
-		["构建", "动手做"],
-		["测试", "试一试"],
-		["审查", "检查改动"],
-		["完成", "交给你"],
-	],
 	kitchenPlay: "玩厨房游戏",
 	yoursH: ["一切都运行", "在你的电脑上"],
-	cols: [
-		{
-			name: "会记录什么",
-			rows: [
-				["会话、文件、文件夹、分支", "一个小文件"],
-				["保留", "10 分钟"],
-				["会话结束时", "删除"],
-				["发送给我们", "无"],
-			],
-		},
-		{
-			name: "会话的 token 上限",
-			rows: [
-				["Opus", "然后 Sonnet"],
-				["Sonnet", "然后 Haiku"],
-				["Haiku", "最便宜"],
-				["换成更贵的模型", "从不"],
-			],
-		},
-		{
-			name: "设置",
-			rows: [
-				["RUN_MY_AGENTS_TTL_MINUTES", "10"],
-				["RUN_MY_AGENTS_MODE", "warn"],
-				["RUN_MY_AGENTS_IGNORE", "无"],
-				["RUN_MY_AGENTS_DEBUG", "关"],
-			],
-		},
-	],
 	limitNote:
 		"在看板上设置 token 上限。超过上限的会话会被拦下一次，并告诉你该换成哪个更便宜的模型。",
 	tabs: {

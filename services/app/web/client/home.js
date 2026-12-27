@@ -100,7 +100,7 @@
 			}
 		};
 		new ResizeObserver(layout).observe(stage);
-		document.fonts?.ready.then(layout);
+		void document.fonts?.ready.then(layout);
 		layout();
 
 		/** A short bright dash that runs along a wire, or back along it. */
@@ -184,11 +184,16 @@
 			if (!live()) return;
 			await save(b, live);
 		};
+		let onScreen = true;
+		new IntersectionObserver(([entry]) => {
+			onScreen = entry.isIntersecting;
+		}).observe(stage);
+		const unseen = () => document.hidden || !onScreen;
 		const play = async (second) => {
 			const id = ++run;
 			const live = () => id === run;
 			for (let b = second; live(); b = (b + 1) % agents.length) {
-				while (live() && (document.hidden || !onScreen)) await wait(400);
+				while (live() && unseen()) await wait(400);
 				if (!live()) return;
 				const a = agents[(b + agents.length - 1) % agents.length];
 				if (reduced.matches) {
@@ -203,15 +208,11 @@
 			}
 		};
 		const homeUrl = document.currentScript.src;
-		let onScreen = true;
-		new IntersectionObserver(([entry]) => {
-			onScreen = entry.isIntersecting;
-		}).observe(stage);
 		agents.forEach((a, i) => {
 			a.el.addEventListener("click", () => play(i));
 		});
 		canvas.addEventListener("click", () => solid?.pass());
-		play(1);
+		void play(1);
 
 		// three.js is large, so it loads after the page is ready. Until then, and without WebGL, the canvas shows the icon.
 		const load = () => {
@@ -256,7 +257,7 @@
 			panels.forEach((panel, n) => {
 				panel.hidden = n !== i;
 			});
-			play(panels[i]);
+			void play(panels[i]);
 		};
 		links.forEach((link, i) => {
 			link.addEventListener("click", (e) => {

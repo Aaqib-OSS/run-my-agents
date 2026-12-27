@@ -3,10 +3,11 @@
 // JavaScript; client/home.js only plays the steps one after another. The words are in copy.ts and zh.ts, the look in
 // style.ts, and why it looks like this in docs/adr/0001.
 import { AGENTS, type Agent, avatar } from "./avatars";
-import { type Copy, EN, type Scenario } from "./copy";
+import { type Copy, EN } from "./copy";
 import { installSteps } from "./install";
 import { DL_SCRIPT, MAC_ZIP as MAC_DOWNLOAD } from "./install-mac";
 import { LANG_SCRIPT, langPicker } from "./lang";
+import type { Scenario } from "./lists";
 import { esc, faqJsonLd, head, type PageMeta } from "./seo";
 import { FLISK_SANS_LINK, FONT_NOTE, SITE } from "./site";
 import { STYLE } from "./style";
