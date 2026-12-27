@@ -1,9 +1,11 @@
 // Routes: the home and about pages, the SEO files and icons, the install steps as JSON and over MCP.
 
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Hono } from "hono";
 import { ASSETS } from "./assets.generated";
+import { HOME_JS } from "./client.generated";
 import { DEMO_HTML } from "./demo.generated";
 import { gamePage } from "./game";
 import {
@@ -42,19 +44,28 @@ export interface AppOptions {
 	callsPerMinute?: number;
 	/** The date sitemap.xml gives as lastmod: when this build started. */
 	builtAt?: Date;
-	/** The three images the pages show. Without them, read from next to this file (Bun); the Worker passes them in. */
-	images?: Images;
+	/** The files the pages load. Without them, read from next to this file (Bun); the Worker passes them in. */
+	files?: Files;
 }
 
-export interface Images {
+export interface Files {
+	/** three.js r128, for the solid object in the hero. */
+	three: Uint8Array;
+	/** Handjet, the pixel typeface of the headlines (license: OFL-Handjet.txt). */
+	handjet: Uint8Array;
 	preview: Uint8Array;
 	heroKitchen: Uint8Array;
 	card: Uint8Array;
 }
 
-function readImages(): Images {
+/** The home page's script, with a version in its address so that it can be cached for good. */
+const HOME_JS_PATH = `/home.js?v=${createHash("sha256").update(HOME_JS).digest("hex").slice(0, 12)}`;
+
+function readFiles(): Files {
 	const read = (name: string) => readFileSync(join(import.meta.dir, name));
 	return {
+		three: read("three-r128.min.js.bin"),
+		handjet: read("handjet.woff2"),
 		preview: read("preview.gif"),
 		heroKitchen: read("hero-kitchen.jpg"),
 		card: read("play-card.png"),
@@ -79,8 +90,8 @@ export function createApp(options: AppOptions = {}) {
 	const proxy = options.proxy ?? "none";
 	const limit = new RateLimiter(options.callsPerMinute ?? 120, 60 * 1000);
 	const lastmod = (options.builtAt ?? new Date()).toISOString().slice(0, 10);
-	const files = loadAssets();
-	const images = options.images ?? readImages();
+	const assets = loadAssets();
+	const files = options.files ?? readFiles();
 	const app = new Hono();
 
 	/**
@@ -126,18 +137,19 @@ export function createApp(options: AppOptions = {}) {
 	app.get("/ready", (c) => c.json({ ready: true }));
 
 	// Pages
-	// The home page runs one script, the Download button's copy (install-mac.ts), named by its hash: nothing else may run.
+	// The home page runs its own files (home.js, three.js) and two inline scripts named by their hash: the language menu's
+	// and the Download button's (install-mac.ts). Nothing else may run.
 	const homeCsp = () =>
-		`default-src 'none'; script-src ${DL_SCRIPT_HASH} ${LANG_SCRIPT_HASH} https://flisk.si https://flisk.sh; connect-src https://analytics.flisk.si https://flisk.si; style-src 'self' 'unsafe-inline' https://flisk.si; font-src https://flisk.si https://raw.githubusercontent.com; img-src 'self' https://flisk.si; media-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors https://analytics.flisk.si`;
+		`default-src 'none'; script-src 'self' ${DL_SCRIPT_HASH} ${LANG_SCRIPT_HASH} https://flisk.si https://flisk.sh; connect-src https://analytics.flisk.si https://flisk.si; style-src 'self' 'unsafe-inline' https://flisk.si; font-src 'self' https://flisk.si https://raw.githubusercontent.com; img-src 'self' https://flisk.si; media-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors https://analytics.flisk.si`;
 	app.get("/", (c) => {
 		c.header("content-security-policy", homeCsp());
-		return c.html(homePage(baseOf(c)));
+		return c.html(homePage(baseOf(c), "en", HOME_JS_PATH));
 	});
 	// Chinese (Simplified), machine-written. English stays the default at /: there is no redirect by browser language.
 	app.get("/zh", (c) => c.redirect("/zh/", 301));
 	app.get("/zh/", (c) => {
 		c.header("content-security-policy", homeCsp());
-		return c.html(homePage(baseOf(c), "zh"));
+		return c.html(homePage(baseOf(c), "zh", HOME_JS_PATH));
 	});
 	app.get("/zh/about", (c) => c.html(aboutPage(baseOf(c), "zh")));
 	app.get("/about", (c) => c.html(aboutPage(baseOf(c))));
@@ -179,8 +191,28 @@ export function createApp(options: AppOptions = {}) {
 			"content-type": "application/manifest+json",
 		}),
 	);
-	// The board preview on the home page, read once from next to this file.
-	const preview = images.preview;
+	// What the home page's design loads (see style.ts and client/). The addresses carry a version, so they never change.
+	const forGood = "public, max-age=31536000, immutable";
+	app.get("/home.js", (c) =>
+		c.body(HOME_JS, 200, {
+			"content-type": "text/javascript; charset=utf-8",
+			"cache-control": forGood,
+		}),
+	);
+	app.get("/three-r128.min.js", (c) =>
+		c.body(files.three as Uint8Array<ArrayBuffer>, 200, {
+			"content-type": "text/javascript; charset=utf-8",
+			"cache-control": forGood,
+		}),
+	);
+	app.get("/handjet.woff2", (c) =>
+		c.body(files.handjet as Uint8Array<ArrayBuffer>, 200, {
+			"content-type": "font/woff2",
+			"cache-control": "public, max-age=2592000",
+		}),
+	);
+	// The board preview (README and older posts link to it), read once from next to this file.
+	const preview = files.preview;
 	app.get("/preview.gif", (c) =>
 		c.body(preview as unknown as Uint8Array<ArrayBuffer>, 200, {
 			"content-type": "image/gif",
@@ -197,8 +229,8 @@ export function createApp(options: AppOptions = {}) {
 		c.header("x-robots-tag", "noindex");
 		return c.html(DEMO_HTML);
 	});
-	// The kitchen behind the home page's hero, a screenshot of the board's Kitchen tab.
-	const heroKitchen = images.heroKitchen;
+	// The picture in the home page's kitchen section, a screenshot of the board's Kitchen tab.
+	const heroKitchen = files.heroKitchen;
 	app.get("/hero-kitchen.jpg", (c) =>
 		c.body(heroKitchen as unknown as Uint8Array<ArrayBuffer>, 200, {
 			"content-type": "image/jpeg",
@@ -207,7 +239,7 @@ export function createApp(options: AppOptions = {}) {
 	);
 	// Kitchen Rush, the browser game (see game.ts). One inline script and nothing else; X may frame it, so the
 	// game plays inside a post.
-	const card = images.card;
+	const card = files.card;
 	app.get("/play/card.png", (c) =>
 		c.body(card as unknown as Uint8Array<ArrayBuffer>, 200, {
 			"content-type": "image/png",
@@ -227,7 +259,7 @@ export function createApp(options: AppOptions = {}) {
 	])
 		app.get(path, (c) => c.json(serverCard(baseOf(c))));
 	app.get("/.well-known/security.txt", (c) => c.text(securityTxt(baseOf(c))));
-	for (const [name, file] of files)
+	for (const [name, file] of assets)
 		app.get(`/${name}`, (c) =>
 			c.body(file.body as Uint8Array<ArrayBuffer>, 200, {
 				"content-type": file.type,

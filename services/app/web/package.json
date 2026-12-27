@@ -19,7 +19,8 @@
     "icons": "bun scripts/icons.ts",
     "rename": "bun scripts/rename.ts",
     "video": "cd ../../.. && bun video/shots.ts && bun video/render.ts",
-    "demo": "bun scripts/demo.ts"
+    "demo": "bun scripts/demo.ts",
+    "client": "bun scripts/client.ts"
   },
   "dependencies": {
     "hono": "^5.0.1"

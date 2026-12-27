@@ -35,13 +35,13 @@ describe("mcp server card", () => {
 });
 
 describe("pages", () => {
-	it("serves the home page with a policy that allows one script, by hash, and nothing inline", async () => {
+	it("serves the home page with a policy that allows its own files and two inline scripts, by hash", async () => {
 		const res = await app.request("/");
 		expect(res.status).toBe(200);
 		const csp = res.headers.get("content-security-policy") ?? "";
 		expect(csp).toContain("default-src 'none'");
 		expect(csp.match(/script-src ([^;]*)/)?.[1]).toMatch(
-			/^'sha256-[A-Za-z0-9+/=]+' 'sha256-[A-Za-z0-9+/=]+' https:\/\/flisk\.si https:\/\/flisk\.sh$/,
+			/^'self' 'sha256-[A-Za-z0-9+/=]+' 'sha256-[A-Za-z0-9+/=]+' https:\/\/flisk\.si https:\/\/flisk\.sh$/,
 		);
 		// the page counts visits (cookieless beacon), so the policy lets the script load and the beacon leave
 		expect(csp).toContain(
@@ -184,10 +184,10 @@ describe("live board demo", () => {
 		expect(html).toContain("This is a demo.");
 		// the demo serves no font files: the typeface is Flisk Sans (see fonts.test.ts)
 		expect((await app.request("/demo/fonts/geist.woff2")).status).toBe(404);
-		// the home page frames the demo and runs one script only, the Download button's (named by its hash)
+		// the home page frames the demo; its inline scripts are allowed by hash only
 		const home = await app.request("/");
 		const csp = home.headers.get("content-security-policy") ?? "";
-		expect(csp).toContain("script-src 'sha256-");
+		expect(csp).toContain("script-src 'self' 'sha256-");
 		expect(csp).not.toContain("unsafe-inline'; style");
 		expect(csp.match(/script-src ([^;]*)/)?.[1]).not.toContain("unsafe");
 		expect(await home.text()).toContain('src="/demo/"');
@@ -361,16 +361,24 @@ describe("Kitchen Rush receipts round (#338)", () => {
 	});
 });
 
-describe("images passed in (the Cloudflare Worker has no disk)", () => {
-	it("serves the given bytes for the preview, the hero and the game card", async () => {
+describe("files passed in (the Cloudflare Worker has no disk)", () => {
+	it("serves the given bytes for the pictures, the font and three.js", async () => {
 		const bytes = (n: number) => new Uint8Array([n, n, n]);
 		const worker = createApp({
-			images: { preview: bytes(1), heroKitchen: bytes(2), card: bytes(3) },
+			files: {
+				preview: bytes(1),
+				heroKitchen: bytes(2),
+				card: bytes(3),
+				handjet: bytes(4),
+				three: bytes(5),
+			},
 		});
 		for (const [path, n, type] of [
 			["/preview.gif", 1, "image/gif"],
 			["/hero-kitchen.jpg", 2, "image/jpeg"],
 			["/play/card.png", 3, "image/png"],
+			["/handjet.woff2", 4, "font/woff2"],
+			["/three-r128.min.js", 5, "text/javascript; charset=utf-8"],
 		] as const) {
 			const res = await worker.request(path);
 			expect(res.status).toBe(200);

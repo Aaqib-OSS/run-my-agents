@@ -17,8 +17,8 @@ export const SITE = {
 	author: { name: "Flisk", url: "https://flisk.sh" },
 	/** An X handle with the @, or empty. */
 	twitter: "",
-	/** Matches the background of the page in each color scheme (roadmap.flisk.si colors). */
-	themeColor: { light: "#f6f6f4", dark: "#08080c" },
+	/** Matches the background of the page in each color scheme (see style.ts). */
+	themeColor: { light: "#fcfbf8", dark: "#10110f" },
 	/** Where to report a security problem, for /.well-known/security.txt. */
 	securityContact:
 		"https://github.com/flisk-sh/run-my-agents/security/advisories/new",
