@@ -64,8 +64,9 @@ export function head(base: string, page: PageMeta): string {
 		page.noindex
 			? '<meta name="robots" content="noindex">'
 			: '<meta name="robots" content="index,follow,max-image-preview:large">',
-		`<meta name="theme-color" content="${SITE.themeColor.dark}">`,
-		'<meta name="color-scheme" content="dark">',
+		`<meta name="theme-color" content="${SITE.themeColor.light}" media="(prefers-color-scheme: light)">`,
+		`<meta name="theme-color" content="${SITE.themeColor.dark}" media="(prefers-color-scheme: dark)">`,
+		'<meta name="color-scheme" content="light dark">',
 		`<link rel="icon" href="${root}/${ICONS.ico}" sizes="32x32">`,
 		`<link rel="icon" href="${root}/${ICONS.svg}" type="image/svg+xml">`,
 		`<link rel="apple-touch-icon" href="${root}/${ICONS.apple}">`,

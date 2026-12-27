@@ -43,7 +43,10 @@ describe("Flisk Sans", () => {
 			expect(directive(csp, "font-src"), path).toContain(
 				"https://raw.githubusercontent.com",
 			);
-			expect(directive(csp, "font-src"), path).not.toContain("'self'");
+			// this site serves one font itself: Handjet, for the pixel words on the text pages
+			expect(directive(csp, "font-src").includes("'self'"), path).toBe(
+				TEXT_PAGES.includes(path),
+			);
 			expect(csp, path).not.toMatch(/fonts\.(googleapis|gstatic)\.com/);
 		}
 	});
@@ -58,16 +61,13 @@ describe("Flisk Sans", () => {
 		);
 	});
 
-	it("sets text to Flisk Sans 400 and headlines to 450 with -0.016em", async () => {
+	it("sets text and headlines in Flisk Sans, and only the marked words in Handjet", async () => {
 		const html = await (await app.request("/")).text();
 		expect(html).toContain('--body:"Flisk Sans",system-ui');
-		expect(html).toMatch(
-			/h1\{[^}]*letter-spacing:-\.016em[^}]*font-weight:450\}/,
-		);
-		expect(html).toMatch(/h2\{[^}]*font-weight:450;letter-spacing:-\.016em/);
-		expect(html).toMatch(
-			/\.card h3\{[^}]*font-weight:450;letter-spacing:-\.016em/,
-		);
+		// larger and tighter than the shared headline style, see docs/adr/0001
+		expect(html).toMatch(/h1\{[^}]*font-weight:400;letter-spacing:-\.05em\}/);
+		expect(html).toMatch(/h2\{[^}]*font-weight:400;letter-spacing:-\.042em\}/);
+		expect(html).toContain(".px{font-family:var(--pixel)");
 		const demo = await (await app.request("/demo/")).text();
 		expect(demo).toContain('--body:"Flisk Sans",system-ui');
 		expect(demo).toContain('--mono:"JetBrains Mono",ui-monospace');

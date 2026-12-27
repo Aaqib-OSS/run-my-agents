@@ -8,7 +8,7 @@ routes = [{ pattern = "run-my-agents.flisk.si", custom_domain = true }]
 
 [[rules]]
 type = "Data"
-globs = ["**/*.gif", "**/*.jpg", "**/*.png"]
+globs = ["**/*.gif", "**/*.jpg", "**/*.png", "**/*.woff2", "**/*.bin"]
 fallthrough = false
 
 [vars]

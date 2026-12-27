@@ -1,12 +1,14 @@
 // Cloudflare Worker entry: the same Hono app as index.ts, served from the edge instead of a Render container.
-// Settings come from [vars] in wrangler.toml (PUBLIC_URL, TRUST_PROXY, CALLS_PER_MINUTE). The images are bundled as
+// Settings come from [vars] in wrangler.toml (PUBLIC_URL, TRUST_PROXY, CALLS_PER_MINUTE). The images, the font and three.js are bundled as
 // binary modules (the Data rule in wrangler.toml), since a Worker has no disk to read them from.
 import { createApp } from "./app";
 import { addCall, CallCounter, totalCalls } from "./counter.js";
 import { parseProxyMode } from "./guard";
+import handjet from "./handjet.woff2";
 import heroKitchen from "./hero-kitchen.jpg";
 import card from "./play-card.png";
 import preview from "./preview.gif";
+import three from "./three-r128.min.js.bin";
 
 export { CallCounter };
 
@@ -44,7 +46,9 @@ export default {
 				if (counter) run.waitUntil(addCall(counter, tool));
 			},
 			totalCalls: async () => (counter ? totalCalls(counter) : undefined),
-			images: {
+			files: {
+				three: new Uint8Array(three),
+				handjet: new Uint8Array(handjet),
 				preview: new Uint8Array(preview),
 				heroKitchen: new Uint8Array(heroKitchen),
 				card: new Uint8Array(card),
